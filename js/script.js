@@ -200,7 +200,6 @@ var CONFIG = {
   if(!reduce){
     document.querySelectorAll('.dua, .hero .bismillah').forEach(function(el){el.classList.add('wr')});
     $('sign').classList.add('wl');
-    var sig=document.querySelector('#madeBy b');if(sig)sig.classList.add('wl','late');
   }
 
   /* ---------- a line of light traces the gold border of each card ---------- */
