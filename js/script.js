@@ -173,8 +173,19 @@ var CONFIG = {
     var stag={};
     document.querySelectorAll('.events .ev, .count div, .couple>*').forEach(function(el){
       var k=el.parentElement.id||'x';stag[k]=stag[k]||0;
-      el.classList.add('rv');el.style.animationDelay=(stag[k]*.09)+'s';stag[k]++;
-      io.observe(el);
+      el.classList.add('rv');el.style.animationDelay=(stag[k]*.09)+'s';
+      // each kind of card enters its own way: events slide in from alternate sides, the couple from left and right, countdown boxes zoom in
+      if(el.classList.contains('ev'))el.classList.add(stag[k]%2?'rv-r':'rv-l');
+      else if(el.classList.contains('cc'))el.classList.add(el.previousElementSibling?'rv-r':'rv-l');
+      else if(k==='count')el.classList.add('rv-z');
+      stag[k]++;io.observe(el);
+    });
+    // headings come into focus (blur to sharp); guest info rows follow one after another
+    document.querySelectorAll('main section h2').forEach(function(h){
+      h.classList.add('rv','rv-h');h.style.animationDelay='.12s';io.observe(h);
+    });
+    document.querySelectorAll('.info-row').forEach(function(r,i){
+      r.classList.add('rv');r.style.animationDelay=(.15+i*.18)+'s';io.observe(r);
     });
     document.querySelectorAll('.rv').forEach(function(el){
       if(el.offsetParent&&el.getBoundingClientRect().top<innerHeight*.92)reveal(el);
@@ -504,11 +515,34 @@ var CONFIG = {
 
   /* ---------- gold dust rising across the page ---------- */
   if(!reduce){
-    for(var di=0;di<(lite?12:34);di++){var dz=document.createElement('i'),dsz=(1.5+Math.random()*2).toFixed(1)+'px';
+    // depth: small, dim, slow motes feel far away; bigger, brighter, faster ones feel near. Each drifts on its own gentle S-curve
+    for(var di=0;di<(lite?14:40);di++){var dz=document.createElement('i'),dd=Math.random(),dsz=(1.2+dd*2.2).toFixed(1)+'px';
       dz.style.left=(Math.random()*100).toFixed(1)+'%';dz.style.width=dz.style.height=dsz;
-      dz.style.setProperty('--dx',((Math.random()-.5)*120).toFixed(0)+'px');
-      dz.style.animationDuration=(12+Math.random()*12).toFixed(1)+'s';dz.style.animationDelay='-'+(Math.random()*24).toFixed(1)+'s';
+      dz.style.setProperty('--o',(.25+dd*.4).toFixed(2));
+      dz.style.setProperty('--dx1',((Math.random()-.5)*70).toFixed(0)+'px');
+      dz.style.setProperty('--dx2',((Math.random()-.5)*110).toFixed(0)+'px');
+      dz.style.setProperty('--dx3',((Math.random()-.5)*150).toFixed(0)+'px');
+      dz.style.animationDuration=(26-dd*12+Math.random()*8).toFixed(1)+'s';dz.style.animationDelay='-'+(Math.random()*30).toFixed(1)+'s';
       $('dust').appendChild(dz)}
+  }
+
+  /* ---------- a shooting star now and then, across the whole page background ---------- */
+  function meteors(){
+    if(reduce)return;
+    var box=$('dust');
+    (function next(){
+      setTimeout(function(){
+        if(!document.hidden){
+          var m=document.createElement('b');m.className='meteor';
+          m.style.left=(8+Math.random()*80).toFixed(0)+'%';m.style.top=(4+Math.random()*34).toFixed(0)+'%';
+          m.style.setProperty('--a',(18+Math.random()*22).toFixed(0)+'deg');
+          m.style.setProperty('--d',(240+Math.random()*180).toFixed(0)+'px');
+          m.addEventListener('animationend',function(){m.remove()});
+          box.appendChild(m);
+        }
+        next();
+      },7000+Math.random()*9000);
+    })();
   }
 
   /* ---------- soft bell chime as the door opens (made in the browser, no sound file) ---------- */
@@ -540,7 +574,7 @@ var CONFIG = {
       gl.style.display='block';gl.style.left=r.left+'px';gl.style.width=r.width+'px';
       gl.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
       gl.style.backgroundPosition='0 '+((r.top-y)%64).toFixed(1)+'px'; // keeps the bright tiles exactly on top of the page tiles
-      gl.style.opacity=(Math.sin(Math.PI*ph/SWEEP)*.5).toFixed(3);
+      gl.style.opacity=(Math.sin(Math.PI*ph/SWEEP)*.35).toFixed(3);
       requestAnimationFrame(f);
     }
     requestAnimationFrame(f);
@@ -555,7 +589,7 @@ var CONFIG = {
     chime();
     music(true);
     setTimeout(function(){document.body.classList.add('entered')},reduce?0:1700);
-    setTimeout(function(){$('env').classList.add('gone');document.body.classList.remove('locked');scrollTo(0,0);snd.classList.add('on');fall();glint()},reduce?50:1800);
+    setTimeout(function(){$('env').classList.add('gone');document.body.classList.remove('locked');scrollTo(0,0);snd.classList.add('on');fall();glint();meteors()},reduce?50:1800);
   }
   $('envelope').addEventListener('click',open);
 })();
