@@ -540,7 +540,7 @@ var CONFIG = {
       gl.style.display='block';gl.style.left=r.left+'px';gl.style.width=r.width+'px';
       gl.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
       gl.style.backgroundPosition='0 '+((r.top-y)%64).toFixed(1)+'px'; // keeps the bright tiles exactly on top of the page tiles
-      gl.style.opacity=(Math.sin(Math.PI*ph/SWEEP)*.9).toFixed(3);
+      gl.style.opacity=(Math.sin(Math.PI*ph/SWEEP)*.5).toFixed(3);
       requestAnimationFrame(f);
     }
     requestAnimationFrame(f);
